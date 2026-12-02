@@ -1270,7 +1270,12 @@ window.addEventListener('load', () => {
 // ──────────────────────────────────────
 //  CONSTANTES
 // ──────────────────────────────────────
-const MONTHS=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
+const MONTHS=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SET','OCT','NOV','DIC'];
+function mesIdx(v){
+  let m=(v||'').toString().trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').slice(0,3);
+  if(m==='SEP') m='SET';
+  return MONTHS.indexOf(m);
+}
 const MNAMES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
 const IMAP={
@@ -1298,7 +1303,7 @@ const IMAP={
   'VEH MENOR - DOV':          {keys:['VEHICULOS MENORES - INTERNAMIENTO AL DEPOSITO OFICIAL'],cat:'veh'},
   'PAPELETAS I.R.N.T.':       {keys:['PAPELETA','PAPELETAS IMPUESTAS IRNT'],cat:'ops'},
   'BANDAS DESARTICULADAS':    {keys:['BANDAS CRIMINALES DESARTICULADAS'],cat:'ops'},
-  'ORGANIZACIONES CRIMINALES':{keys:['ORGANIZACIONES CRIMINALES DESARTICULADAS','ORGANIZACION CRIMINAL DESARTICULADA'],cat:'ops'},
+  'ORGANIZACIONES CRIMINALES':{keys:['ORGANIZACIONES CRIMINALES','ORGANIZACIONES CRIMINALES DESARTICULADAS','ORGANIZACION CRIMINAL DESARTICULADA'],cat:'ops'},
   'COMBUSTIBLE (Gls)':        {keys:['COMBUSTIBLE (galones)','COMBUSTIBLE','COMBUSTIBLE (GALONES)'],cat:'ops'},
   'MADERA DECOMISADA (Pies)': {keys:['MADERA','MADERA DECOMISADA (PIES TABLARES)'],cat:'ops'},
   'DINERO INCAUTADO (S/.)':   {keys:['DINERO - SOLES','DINERO INCAUTADO (SOLES)'],cat:'ops'},
@@ -1425,7 +1430,7 @@ function filterRowsByPeriod(rows,pt,mRng,dFrom,dTo){
   if(pt==='full') return rows;
   if(pt==='months'&&mRng&&mRng.length===2){
     return rows.filter(r=>{
-      const mi=MONTHS.indexOf((r['MES']||'').toString().trim().toUpperCase());
+      const mi=mesIdx(r['MES']);
       return mi>=mRng[0]&&mi<=mRng[1];
     });
   }
@@ -1621,7 +1626,7 @@ const IMAP_DB={
   'ARMAS_BLANCAS':['ARMAS - ARMAS BLANCAS'],
   'OPERATIVOS':  ['OPERATIVOS'],
   'BANDAS':      ['BANDAS CRIMINALES DESARTICULADAS'],
-  'ORGANIZACIONES':['ORGANIZACIONES CRIMINALES DESARTICULADAS','ORGANIZACION CRIMINAL DESARTICULADA'],
+  'ORGANIZACIONES':['ORGANIZACIONES CRIMINALES','ORGANIZACIONES CRIMINALES DESARTICULADAS','ORGANIZACION CRIMINAL DESARTICULADA'],
   'DROGA_ENV':   ['DROGA DECOMISADA ENVOLTORIOS - PBC','DROGA DECOMISADA ENVOLTORIOS - CC','DROGA DECOMISADA ENVOLTORIOS - MARIHUANA'],
   'DROGA_KG':    ['DROGA DECOMISADA      KILOGRAMOS - PBC','DROGA DECOMISADA KILOGRAMOS - CC','DROGA DECOMISADA      KILOGRAMOS - MARIHUANA']
 };
@@ -1700,7 +1705,7 @@ function filterDataDB(yr,ptype){
   if(ptype==='months'){
     const f=parseInt(document.getElementById('m-from').value);
     const t=parseInt(document.getElementById('m-to').value);
-    return rows.filter(r=>{const mi=MONTHS.indexOf((r['MES']||'').toString().toUpperCase());return mi>=f&&mi<=t;});
+    return rows.filter(r=>{const mi=mesIdx(r['MES']);return mi>=f&&mi<=t;});
   }
   if(ptype==='days'){
     const fromVal=document.getElementById('d-df').value;
@@ -2087,7 +2092,7 @@ function toggleCmpPeriod(){
 // ──────────────────────────────────────
 function filterByPeriod(rows,pt,isComp){
   if(pt==='full') return rows;
-  if(pt==='months'){return rows.filter(r=>{const mi=MONTHS.indexOf((r['MES']||'').toString().trim().toUpperCase());return mi>=mRange[0]&&mi<=mRange[1];});}
+  if(pt==='months'){return rows.filter(r=>{const mi=mesIdx(r['MES']);return mi>=mRange[0]&&mi<=mRange[1];});}
   if(pt==='days'){
     // isComp: false/undefined = año principal, true o 1 = comparativo 1 (df2/dt2), 2 = comparativo 2 (df3/dt3)
     const compLevel=isComp===true?1:(isComp===2?2:0);
